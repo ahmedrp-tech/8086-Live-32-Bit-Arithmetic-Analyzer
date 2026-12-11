@@ -1,107 +1,44 @@
-✨ Main Features
+# 8086 32-bit arithmetic analyzer
 
-✔ 32-bit addition with carry detection
-✔ 32-bit subtraction with borrow detection
-✔ Full 32×32 → 64-bit multiplication
-✔ 32-bit ÷ 16-bit division (8086 DIV compliant)
-✔ Hexadecimal input/output formatting
-✔ Internal flag analysis (Carry & Borrow)
-✔ Real-time output visualization
-✔ Error handling (e.g., division by zero)
-✔ Text-based User Interface (DOS-Style)
-✔ Fully compatible with EMU8086 simulator
+A single EMU8086 assembly program that does the arithmetic the 8086 cannot do in one instruction: 32-bit add and subtract, 32 x 32 to 64-bit multiply, and 32 / 16 division, all in 16-bit real mode, with the carry and borrow flags reported afterwards.
 
-📦 Tech Stack / Tools
+Written for a microprocessors course as a five-person team project; the section headers in the source keep the original member split (input handling, add, sub, multiply and divide, analyzer and formatting).
 
-EMU8086
+## What it does
 
-Assembly Language (x86)
+- Reads two 32-bit numbers as four 4-digit hexadecimal words (`NUM1 HIGH`, `NUM1 LOW`, `NUM2 HIGH`, `NUM2 LOW`) through DOS interrupt 21h.
+- Menu operations: `ADD`, `SUB`, `MUL`, `DIV`, `ANALYZE`.
+- `add32` and `sub32` work on the two 16-bit halves with `ADC`/`SBB`, so carry or borrow crosses the word boundary, then report the flag.
+- `mul32` builds the full 32 x 32 to 64-bit product from four 16-bit partial products and prints it as `res3:res2:res1:res0`.
+- `div32` divides a 32-bit dividend by the low 16 bits of the second operand, with a divide-by-zero check before the `DIV`.
+- `ANALYZE` prints both operands, the result in 32-bit or 64-bit form depending on the last operation, the last operation performed, and the carry and borrow state.
+- Hex input and output are converted by hand (`read_hex4`, `print_hex16`), since real mode has no formatted print.
 
-Real-mode 16-bit Execution Model
+## Run it
 
-DOS Interrupts (INT 21h / INT 10h)
+1. Install EMU8086, which ships its own assembler and emulator.
+2. Open `Project 8086 Live 32_bit Arithmetic Analyzer.asm`.
+3. Assemble, then emulate or build the EXE.
 
-🚀 How It Works (Program Flow)
+The program targets the 8086 real-mode 16-bit model and DOS interrupts (`INT 21h`); it will not assemble unchanged with a 32-bit assembler.
 
-User enters two 32-bit numbers as HIGH + LOW hex words
+Example session:
 
-User selects an operation from the menu:
+```text
+NUM1 HIGH = 1234   NUM1 LOW = 5678      -> 0x12345678
+NUM2 HIGH = 0000   NUM2 LOW = 8000      -> 0x00008000
+ADD  -> 32-bit result, carry flag reported
+MUL  -> 64-bit result printed as res3:res2:res1:res0
+```
 
-ADD
+## Limits
 
-SUB
+- Division is 32 / 16 only, because `DIV` takes a 32-bit dividend in `DX:AX` and a 16-bit divisor.
+- Input is fixed-format hexadecimal. Invalid input is reported and the program returns to the menu rather than recovering mid-entry.
+- One file, DOS-style text menu, no build system: the course required a single program.
 
-MUL
+## Files
 
-DIV
-
-ANALYZE
-
-CPU performs the operation
-
-Results are displayed in suitable format:
-
-32-bit → res1:res0
-
-64-bit (MUL) → res3:res2:res1:res0
-
-Flags such as Carry or Borrow are evaluated and printed
-
-User may repeat operations without restarting
-
-🛠 Installation & Setup
-1. Download EMU8086 from: https://emu8086.com
-2. Clone this repository:
-   git clone https://github.com/<your-username>/<repository-name>.git
-3. Open EMU8086 and load the .asm file
-4. Assemble & run (Make EXE)
-
-🧪 Input Format
-
-Each 32-bit number is entered as:
-
-HIGH (4 hex digits)
-LOW  (4 hex digits)
-
-
-Example:
-
-NUM1 HIGH = 1234
-NUM1 LOW  = 5678
-NUM2 HIGH = 0000
-NUM2 LOW  = 8000
-
-📤 Output Format
-
-Depending on the operation:
-
-✔ ADD / SUB / DIV → 32-bit output:
-0xHHHHLLLL
-
-✔ MUL → 64-bit output:
-0xHHHHHHHHLLLLLLLL
-
-
-(Mapped to res3:res2:res1:res0)
-
-👥 Team Roles (optional)
-
-If محتاج تضيف تقسيمة تيم ):
-
-Role	Responsibility
-Member 1	Input handling & UI
-Member 2	32-bit addition & carry
-Member 3	32-bit subtraction & borrow
-Member 4	32×32 → 64 multiplication + DIV
-Member 5	Analyzer + final formatting
-📌 Use Cases
-
-Computer architecture education
-
-Microprocessor labs (8086 / x86)
-
-Understanding CPU flags
-
-Teaching low-level arithmetic
-
-Debugging 8086 assembly
+| File | Contents |
+| --- | --- |
+| `Project 8086 Live 32_bit Arithmetic Analyzer.asm` | The whole program: data messages, utilities, arithmetic procedures, analyzer, menu loop |
