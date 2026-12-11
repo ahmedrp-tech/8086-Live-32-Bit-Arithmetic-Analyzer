@@ -7,7 +7,7 @@ Written for a microprocessors course as a five-person team project; the section 
 ## What it does
 
 - Reads two 32-bit numbers as four 4-digit hexadecimal words (`NUM1 HIGH`, `NUM1 LOW`, `NUM2 HIGH`, `NUM2 LOW`) through DOS interrupt 21h.
-- Menu operations: `ADD`, `SUB`, `MUL`, `DIV`, `ANALYZE`.
+- Menu: enter the two numbers, then add, subtract, multiply, divide, or analyze the last result.
 - `add32` and `sub32` work on the two 16-bit halves with `ADC`/`SBB`, so carry or borrow crosses the word boundary, then report the flag.
 - `mul32` builds the full 32 x 32 to 64-bit product from four 16-bit partial products and prints it as `res3:res2:res1:res0`.
 - `div32` divides a 32-bit dividend by the low 16 bits of the second operand, with a divide-by-zero check before the `DIV`.
