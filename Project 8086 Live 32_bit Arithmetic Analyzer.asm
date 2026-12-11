@@ -1,6 +1,6 @@
 ; ================================================================
 ; 8086 Live 32-Bit Arithmetic Analyzer
-; FINAL • TEAM VERSION  (Members 1..5)
+; FINAL - TEAM VERSION  (Members 1..5)
 ; ================================================================
 
 .model small
@@ -152,7 +152,7 @@ rh:
 read_hex4 ENDP
 
 ; =====================================================
-; [MEMBER 5] - print_hex16 (ØÈÇÚÉ 16-bit ßÜ 4 HEX)
+; [MEMBER 5] - print_hex16 (prints a 16-bit value as 4 HEX digits)
 ; =====================================================
 
 print_hex16 PROC
@@ -248,7 +248,7 @@ add32 PROC
     adc ax, num2_high
     mov res1, ax
 
-    ; set carry_flag ÈäÇÁð Úáì CF ÈÚÏ ÇáÜ ADC
+    ; set carry_flag from CF after the ADC
     mov carry_flag, 0
     jnc add_done
     mov carry_flag, 1
@@ -282,10 +282,10 @@ sub_done:
 sub32 ENDP
 
 ; =====================================================
-; [MEMBER 4] - MUL 32×32 -> 64 æ DIV 32/16
+; [MEMBER 4] - MUL 32x32 -> 64 and DIV 32/16
 ; =====================================================
 
-; ---- MUL 32×32 -> 64 ----
+; ---- MUL 32x32 -> 64 ----
 ; ---- MUL 32x32 -> 64 ----
 mul32 PROC
     call clr
@@ -301,14 +301,14 @@ mul32 PROC
     mul num2_high         ; DX:AX = L1 * H2
     add res1, ax          ; add low 16
     adc res2, dx          ; add high 16 + carry
-    adc res3, 0           ; <-- áæ ÍÕá carry ãä ÇáÓØÑ Çááí ÝæÞ íØáÚ áÝæÞ
+    adc res3, 0           ; <-- if the line above produced a carry, carry it up
 
     ; P2 = H1 * L2
     mov ax, num1_high
     mul num2_low          ; DX:AX = H1 * L2
     add res1, ax
     adc res2, dx
-    adc res3, 0           ; <-- äÝÓ ÇáÝßÑÉ
+    adc res3, 0           ; <-- same idea
 
     ; P3 = H1 * H2
     mov ax, num1_high
@@ -325,47 +325,47 @@ mul32 ENDP
 ; divisor  = num2_low            (BX)
 ; result:
 ;   res0 = quotient   (AX)
-;   res1 = remainder  (ãÍÓæÈ íÏæí)
+;   res1 = remainder  (computed by hand)
 
 div32 PROC
-    ; ãÇ äÓÊÚãáÔ CLR åäÇ ÚÔÇä ãäÈæÙÔ Ãí ÑíÌíÓÊÑ ÞÈá ÇáÞÓãÉ
+    ; CLR is not used here so no register is clobbered before the division
 
-    ; 1) ÊÃßíÏ Åä ÇáãÞÓæã Úáíå ãÔ ÕÝÑ
+    ; 1) make sure the divisor is not zero
     mov bx, num2_low
     cmp bx, 0
     je div_err
 
-    ; 2) äÌåÒ ÇáÜ dividend Ýí DX:AX
+    ; 2) set up the dividend in DX:AX
     mov dx, num1_high
     mov ax, num1_low
 
-    ; 3) ÞÓãÉ 32-bit / 16-bit
+    ; 3) divide 32-bit by 16-bit
     ; DX:AX / BX  ? AX = quotient
     div bx
 
-    ; 4) äÎÒä ÇáÜ quotient Ýí res0
+    ; 4) store the quotient in res0
     mov res0, ax          ; quotient
 
-    ; 5) äÍÓÈ remainder íÏæí:
+    ; 5) compute the remainder by hand:
     ;    remainder = dividend - (quotient * divisor)
 
-    ; äÍÝÙ ÔæíÉ ÑíÌíÓÊÑÇÊ åäÓÊÎÏãåÇ
-    push ax               ; äÍÝÙ quotient
-    push bx               ; äÍÝÙ divisor
+    ; save the registers that will be used
+    push ax               ; save quotient
+    push bx               ; save divisor
 
-    ; BX = divisor (ãä ÇáãÊÛíÑ)
+    ; BX = divisor (from the variable)
     mov bx, num2_low
 
     ; CX = quotient
     mov cx, res0
 
-    ; äÚãá q * d  (16x16 = 32-bit Ýí DX:AX)
+    ; compute q * d  (16x16 = 32-bit in DX:AX)
     mov ax, cx            ; AX = quotient
     mul bx                ; DX:AX = quotient * divisor
 
-    ; äØÑÍ ÇáäÇÊÌ Ïå ãä ÇáÜ dividend ÇáÃÕáí (num1_high:num1_low)
+    ; subtract that product from the original dividend (num1_high:num1_low)
 
-    ; äÍÝÙ ÇáäÇÊÌ ÇáãÄÞÊ Ýí BX:CX ÚÔÇä äÓÊÎÏãå Ýí ÇáØÑÍ
+    ; keep the temporary product in BX:CX for the subtraction
     mov bx, ax            ; tmp_low
     mov cx, dx            ; tmp_high
 
@@ -377,11 +377,11 @@ div32 PROC
     mov dx, num1_high
     sbb dx, cx            ; high_remainder = high_div - tmp_high - borrow
 
-    ; ÈãÇ Åä remainder áÇÒã íßæä ÃÞá ãä divisor (< 2^16)
-    ; ÇáãÝÑæÖ DX = 0 æ AX = remainder ÇáÝÚáí
-    mov res1, ax          ; remainder Ýí res1
+    ; the remainder must be less than the divisor (< 2^16)
+    ; DX should be 0 and AX the actual remainder
+    mov res1, ax          ; remainder in res1
 
-    ; äÑÌøÚ ÇáÑíÌíÓÊÑÇÊ ãä Çá-stack
+    ; restore the registers from the stack
     pop bx
     pop ax
 
@@ -391,7 +391,7 @@ div_err:
     mov dx, offset msg_div_zero
     call print_str
 
-    ; äÎáí ÇáäÊíÌÉ 0 ÚÔÇä ÇáÊÍáíá ãÇ íÚÑÖÔ ÃÑÞÇã ÛÑíÈÉ
+    ; zero the result so the analysis does not show odd numbers
     mov res0, 0
     mov res1, 0
     ret
